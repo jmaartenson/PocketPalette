@@ -1,0 +1,4 @@
+* -text
+.gitattributes export-ignore
+optional export-ignore
+optional/** export-ignore
