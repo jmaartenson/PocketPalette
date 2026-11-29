@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.1.5] - 11/29/2026
+
+- Dye counts include every stack in your bags and bank. Reopening the picker clears counts for dyes you've used up.
+- Typing punctuation such as `[` or `%` no longer breaks the dye search.
+- The addon version appears in the top-right corner of the picker.
+- The RoR addon site and Idrinth now use the same `PocketPalette` install folder.
+
 ## [2.1.4] - 11/28/2026
 
 - Added the colours for Corsair Crocus and Dreadtide Teal from the Hanil Khar 2026 event.

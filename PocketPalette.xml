@@ -33,6 +33,18 @@
                         </Anchor>
                     </Anchors>
                 </Button>
+                <Label name="$parentVersion" font="font_clear_small" textalign="rightcenter"
+                    handleinput="false" wordwrap="false">
+                    <Size>
+                        <AbsPoint x="76" y="24" />
+                    </Size>
+                    <Anchors>
+                        <Anchor point="left" relativePoint="right" relativeTo="$parentClose">
+                            <AbsPoint x="-6" y="0" />
+                        </Anchor>
+                    </Anchors>
+                    <Color r="165" g="158" b="145" a="255" />
+                </Label>
                 <Window name="$parentSaveSettings">
                     <Size>
                         <AbsPoint x="200" y="34" />

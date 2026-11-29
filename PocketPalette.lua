@@ -5,7 +5,7 @@ end
 
 -- Keep this in sync with PocketPalette.mod:
 -- UiMod@version and VersionSettings@savedVariablesVersion.
-PP.version = "2.1.4"
+PP.version = "2.1.5"
 
 PP.settings =
 {
@@ -198,6 +198,7 @@ function PP.OnShown ()
 
     PP.PreviewDyes ()
     PP.UpdateDyeCounts ()
+    PP.UpdateDyeList ()
     PP.UpdateItemSlots ()
 
 end
@@ -225,6 +226,7 @@ function PP.CreateWindow ()
     local window_name_main = "PPMain"
     CreateWindow (window_name_main, false)
     LabelSetText (window_name_main.."TitleBarText", L"Pocket Palette")
+    LabelSetText (window_name_main.."Version", towstring("v" .. PP.version))
     ButtonSetText (window_name_main.."CharacterWindowBtn", L"Paperdoll")
     ButtonSetText (window_name_main.."TogglePickerBtn", L"Hide")
     LabelSetText (window_name_main.."IntroText", PP.introText)
@@ -647,66 +649,25 @@ function PP.GetDyeData()
 end
 
 function PP.UpdateDyeCounts()
-
-    local inventory_dyes = {}
-
-    local items = GetInventoryItemData()
-    if items then
-        for _, value in ipairs(items) do
-            if value.id ~= 0 and value.type == GameData.ItemTypes.DYE then
-                local entry = inventory_dyes[value.uniqueID]
-                if entry then
-                    entry.count = entry.count + value.stackCount
-                else
-                    inventory_dyes[value.uniqueID] =
-                    {
-                        name  = tostring(value.name),
-                        id    = value.uniqueID,
-                        count = value.stackCount
-                    }
-                end
+    local counts = {}
+    local function add_stacks(items)
+        for _, item in ipairs(items or {}) do
+            if item.id ~= 0 and item.type == GameData.ItemTypes.DYE then
+                local name = tostring(item.name)
+                counts[name] = (counts[name] or 0) + item.stackCount
             end
         end
     end
 
-    items = GetBankData()
-    if items then
-        for _, value in ipairs(items) do
-            if value.id ~= 0 and value.type == GameData.ItemTypes.DYE then
-                local entry = inventory_dyes[value.uniqueID]
-                if entry then
-                    entry.count = entry.count + value.stackCount
-                else
-                    inventory_dyes[value.uniqueID] =
-                    {
-                        name  = tostring(value.name),
-                        id    = value.uniqueID,
-                        count = value.stackCount
-                    }
-                end
-            end
-        end
-    end
-
+    add_stacks(GetInventoryItemData())
+    add_stacks(GetBankData())
     if debug_mode then
-        inventory_dyes["TEST"] =
-        {
-            name  = "Chaos Black Dye",
-            id    = 99,
-            count = 999
-        }
+        counts["Chaos Black Dye"] = 999
     end
 
-    for dye_key, dye_value in pairs(PP.DyeData) do
-        if dye_value and dye_value.Name then
-            local dye_name = string_gsub(dye_value.Name, ' %(.*%)', '') .. " Dye"
-
-            for _, inventory_value in pairs(inventory_dyes) do
-                if inventory_value.name and dye_name == inventory_value.name then
-                    PP.DyeData[dye_key].Count = inventory_value.count
-                end
-            end
-        end
+    for _, dye in pairs(PP.DyeData) do
+        local item_name = string_gsub(dye.Name, ' %(.*%)', '') .. " Dye"
+        dye.Count = counts[item_name] or 0
     end
 end
 
@@ -901,7 +862,7 @@ function PP.UpdateDyeList()
         for id, dye in pairs(PP.DyeDataVisible) do
             local name = dye and dye.Name
             if type(name) ~= "string"
-                or not string_find(string_lower(name), PP.settings.filter)
+                or not string_find(string_lower(name), PP.settings.filter, 1, true)
             then
                 PP.DyeDataVisible[id] = nil
             end

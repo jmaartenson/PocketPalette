@@ -2,3 +2,9 @@
 .gitattributes export-ignore
 optional export-ignore
 optional/** export-ignore
+/PocketPalette.lua export-ignore
+/PocketPalette.xml export-ignore
+/PocketPalette.mod export-ignore
+/PocketPalette.csv export-ignore
+/README.md export-ignore
+/CHANGELOG.md export-ignore
