@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <ModuleFile>
-    <UiMod name="Pocket Palette" version="2.1.5" date="11/29/2026" >
+    <UiMod name="Pocket Palette" version="2.1.6" date="12/18/2026" >
         
         <Author name="Eibon (creator), Zomega (maintainer), Emissary (maintainer)" email="emissary@returnofreckoning.com" />
 
         <Description text="Pocket Palette inspired by DyePreview. Show the Pocket Palette window using the chat command /PP" />
         
-        <VersionSettings gameVersion="1.4.8" windowsVersion="1.0" savedVariablesVersion="2.1.5" />
+        <VersionSettings gameVersion="1.4.8" windowsVersion="1.0" savedVariablesVersion="2.1.6" />
 
         <Dependencies>
             <Dependency name="EA_AbilitiesWindow" />
@@ -24,7 +24,6 @@
         <Files>
             <File name="PocketPalette.lua" />
 			      <File name="PocketPalette.xml" />
-            <File name="PocketPalette.csv" />
         </Files>
         
         <OnInitialize>

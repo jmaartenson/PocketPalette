@@ -1,5 +1,10 @@
 # Changelog
 
+## [2.1.6] - 12/18/2026
+
+- Fixed dye swatches that appeared black or showed the wrong colour in the 64-bit client.
+- Added Bugman's Amber, Winter Sky Blue, Drunken Gobbo Green, Frosted Silver, and Alehouse Gold from Keg End.
+
 ## [2.1.5] - 11/29/2026
 
 - Dye counts include every stack in your bags and bank. Reopening the picker clears counts for dyes you've used up.

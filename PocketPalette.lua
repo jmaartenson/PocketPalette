@@ -5,7 +5,7 @@ end
 
 -- Keep this in sync with PocketPalette.mod:
 -- UiMod@version and VersionSettings@savedVariablesVersion.
-PP.version = "2.1.5"
+PP.version = "2.1.6"
 
 PP.settings =
 {
@@ -431,7 +431,8 @@ function PP.GetDyeData()
             and not skip_dye_name(dye_name)
     end
 
-    local function extract_dye_row(dye_id, row)
+    local no_channels = {}
+    local function extract_dye_row(dye_id, row, source_key)
         if type(row) ~= "table" then
             return nil
         end
@@ -455,17 +456,27 @@ function PP.GetDyeData()
             return nil
         end
 
+        -- The game's second header repeats RGB/Intensity for diffuse and specular.
+        -- The 64-bit loader exposes the empty header key and only the last (specular) group.
+        local duplicate_headers = source_key == "client_csv" and row[""] ~= nil and lookup.intensity ~= nil
+        local bare_diffuse = duplicate_headers and no_channels or lookup
+        local bare_specular = duplicate_headers and lookup or no_channels
+
+        local function channel(keys, column, bare_value)
+            return clamp_byte(get_row_value(row, lookup, keys, { column }) or bare_value, nil)
+        end
+
         return {
             ID = dye_id,
             Name = dye_name,
-            DiffuseRed = clamp_byte(get_row_value(row, lookup, { "diffusered", "diffuse", "red", "diffuse1" }, { 3 }), nil),
-            DiffuseGreen = clamp_byte(get_row_value(row, lookup, { "diffusegreen", "green", "diffuse2" }, { 4 }), nil),
-            DiffuseBlue = clamp_byte(get_row_value(row, lookup, { "diffuseblue", "blue", "diffuse3" }, { 5 }), nil),
-            DiffuseIntensity = clamp_byte(get_row_value(row, lookup, { "diffuseintensity", "diffusealpha", "alpha", "diffuse4" }, { 6 }), nil),
-            SpecularRed = clamp_byte(get_row_value(row, lookup, { "specularred", "specular", "specular1" }, { 7 }), nil),
-            SpecularGreen = clamp_byte(get_row_value(row, lookup, { "speculargreen", "specular2" }, { 8 }), nil),
-            SpecularBlue = clamp_byte(get_row_value(row, lookup, { "specularblue", "specular3" }, { 9 }), nil),
-            SpecularIntensity = clamp_byte(get_row_value(row, lookup, { "specularintensity", "specularalpha", "specular4" }, { 10 }), nil)
+            DiffuseRed = channel({ "diffusered", "diffuse", "diffuse1" }, 3, bare_diffuse.red),
+            DiffuseGreen = channel({ "diffusegreen", "diffuse2" }, 4, bare_diffuse.green),
+            DiffuseBlue = channel({ "diffuseblue", "diffuse3" }, 5, bare_diffuse.blue),
+            DiffuseIntensity = channel({ "diffuseintensity", "diffusealpha", "alpha", "diffuse4" }, 6),
+            SpecularRed = channel({ "specularred", "specular", "specular1" }, 7, bare_specular.red),
+            SpecularGreen = channel({ "speculargreen", "specular2" }, 8, bare_specular.green),
+            SpecularBlue = channel({ "specularblue", "specular3" }, 9, bare_specular.blue),
+            SpecularIntensity = channel({ "specularintensity", "specularalpha", "specular4" }, 10, bare_specular.intensity)
         }
     end
 
@@ -601,7 +612,7 @@ function PP.GetDyeData()
                 end
 
                 if dye_id and dye_id > 0 then
-                    local dye_row = extract_dye_row(dye_id, dye_value)
+                    local dye_row = extract_dye_row(dye_id, dye_value, source_key)
                     if dye_row then
                         upsert_dye(dye_row, source_key)
                         imported = imported + 1
